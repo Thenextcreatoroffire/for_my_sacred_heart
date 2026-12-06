@@ -30,36 +30,58 @@ h2{font-size:clamp(32px,6vw,46px);margin-bottom:18px}
 <body class="locked">
 
 <style>
-#intro{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;place-items:center;padding:20px;transition:opacity .7s ease .9s,visibility 0s linear 1.6s}
+#intro{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;overflow:hidden;background:radial-gradient(120% 80% at 50% 40%,light-dark(#fff1f4,#4a1428) 0%,var(--bg) 70%);transition:opacity .6s ease 1.5s,visibility 0s linear 2.1s}
 #intro.open{opacity:0;visibility:hidden}
-.env-box{text-align:center;width:min(380px,92vw)}
-.env{position:relative;width:100%;aspect-ratio:3/2;margin:0 auto 22px;cursor:pointer;perspective:900px;border:0;padding:0;background:none;display:block}
-.env:focus-visible{outline:3px solid var(--ink);outline-offset:6px;border-radius:12px}
-.env .back{position:absolute;inset:0;background:var(--you);border-radius:12px;box-shadow:0 18px 40px -18px rgba(90,13,42,.6)}
-.env .paper{position:absolute;left:8%;right:8%;top:10%;bottom:6%;background:var(--card);border-radius:8px;transition:transform .8s ease .45s;display:grid;place-items:center;font-family:Caveat,cursive;font-size:30px;color:var(--me)}
-.env .front{position:absolute;inset:0;border-radius:12px;background:linear-gradient(to top right,var(--me) 50%,transparent 50.4%) left/50.2% 100% no-repeat,linear-gradient(to top left,var(--me) 50%,transparent 50.4%) right/50.2% 100% no-repeat}
-.env .flap{position:absolute;left:0;right:0;top:0;height:58%;transform-origin:top;transition:transform .6s ease;z-index:2}
-.env .flap svg{width:100%;height:100%;display:block}
-.env .seal{position:absolute;left:50%;top:58%;width:44px;height:44px;margin:-22px 0 0 -22px;z-index:3;transition:opacity .3s}
-.env .to{position:absolute;left:0;right:0;bottom:12%;z-index:3;color:#fff;font-family:Caveat,cursive;font-size:26px;line-height:1.1;transition:opacity .3s}
-#intro.open .flap{transform:rotateX(180deg);z-index:0}
-#intro.open .seal,#intro.open .to{opacity:0}
-#intro.open .paper{transform:translateY(-45%)}
+.float{position:absolute;bottom:-40px;width:22px;height:22px;opacity:0;animation:up 9s linear infinite}
+.float svg{width:100%;height:100%;display:block}
+@keyframes up{0%{transform:translateY(0) rotate(-10deg);opacity:0}10%{opacity:.55}90%{opacity:.4}100%{transform:translateY(-110vh) rotate(15deg);opacity:0}}
+.env-box{position:relative;text-align:center;width:min(400px,90vw);transition:transform .7s cubic-bezier(.5,0,.3,1) 1.25s,opacity .5s ease 1.3s}
+#intro.open .env-box{transform:scale(1.25) translateY(-20px);opacity:0}
+.env{position:relative;width:100%;aspect-ratio:3/2;margin:0 auto 26px;cursor:pointer;perspective:1000px;border:0;padding:0;background:none;display:block;isolation:isolate;animation:bob 3.2s ease-in-out infinite;-webkit-tap-highlight-color:transparent}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-8px) rotate(1deg)}}
+#intro.open .env{animation:none}
+.env:focus-visible{outline:3px solid var(--ink);outline-offset:8px;border-radius:14px}
+.env>span{position:absolute;display:block}
+.env .back{inset:0;border-radius:14px;background:linear-gradient(160deg,#e79bb0,#d97a96);box-shadow:0 26px 50px -22px rgba(90,13,42,.7)}
+.env .liner{inset:6px 6px auto;height:55%;border-radius:10px 10px 0 0;background:repeating-linear-gradient(45deg,#fbe3ea 0 8px,#f6cbd7 8px 16px);clip-path:polygon(0 0,100% 0,50% 100%)}
+.env .paper{left:9%;right:9%;top:9%;bottom:8%;background:#fffaf6;border-radius:8px;box-shadow:0 2px 8px rgba(90,13,42,.15);display:grid;place-items:center;align-content:center;gap:2px;font-family:Caveat,cursive;color:#c4103f;transition:transform .9s cubic-bezier(.3,1.2,.5,1) .5s}
+.env .paper b{font-size:clamp(26px,7vw,34px);line-height:1}
+.env .paper i{font-style:normal;font-size:30px;line-height:1}
+.env .front{inset:0;border-radius:14px;background:linear-gradient(180deg,#f6c4d1,#f2b2c4);clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%)}
+.env .fold{inset:0;border-radius:14px;background:linear-gradient(to top right,rgba(255,255,255,.18) 49.6%,transparent 50%) left bottom/50% 100% no-repeat,linear-gradient(to top left,rgba(160,30,70,.10) 49.6%,transparent 50%) right bottom/50% 100% no-repeat;clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%)}
+.env .addr{left:9%;bottom:11%;text-align:left;font-family:Caveat,cursive;color:#7a1636;font-size:clamp(20px,5.5vw,25px);line-height:1.15;transition:opacity .3s}
+.env .addr span{display:block;border-bottom:1.5px dashed rgba(122,22,54,.35);padding:0 18px 1px 0}
+.env .stamp{right:8%;bottom:11%;width:clamp(48px,14vw,58px);aspect-ratio:4/5;transition:opacity .3s}
+.env .stamp svg{width:100%;height:100%;display:block;transform:rotate(4deg)}
+.env .flap{left:0;right:0;top:0;height:58%;transform-origin:top;transition:transform .6s ease;z-index:3}
+.env .flap svg{width:100%;height:100%;display:block;filter:drop-shadow(0 4px 4px rgba(90,13,42,.25))}
+.env .seal{left:50%;top:58%;width:clamp(54px,15vw,62px);height:clamp(54px,15vw,62px);transform:translate(-50%,-55%);z-index:4;transition:opacity .25s,transform .25s}
+.env .seal svg{width:100%;height:100%;display:block}
+#intro.open .flap{transform:rotateX(180deg)}
+#intro.open .flap{z-index:-1;transition:transform .6s ease,z-index 0s .3s}
+#intro.open .seal{opacity:0;transform:translate(-50%,-55%) scale(1.4)}
+#intro.open .addr,#intro.open .stamp{opacity:0}
+#intro.open .paper{transform:translateY(-52%)}
 .env-btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
-.hint{color:var(--soft);font-size:14px;margin-top:12px}
+.hint{color:var(--soft);font-size:15px;margin:14px 0 0;animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45}}
 #lang{position:fixed;top:12px;right:12px;z-index:10;min-height:44px;min-width:44px;padding:8px 14px;border-radius:22px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:800 15px Nunito,sans-serif;cursor:pointer}
 #mus{position:fixed;top:12px;right:68px;z-index:10;min-height:44px;min-width:44px;border-radius:22px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:800 18px Nunito,sans-serif;cursor:pointer}#mus.off{opacity:.5;text-decoration:line-through}
 #lang:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 </style>
 <div id="intro" role="dialog" aria-label="Конверт">
+  <div id="floats" aria-hidden="true"></div>
   <div class="env-box">
     <button class="env" id="env" type="button" aria-label="Открыть конверт">
       <span class="back"></span>
-      <span class="paper">♥</span>
+      <span class="liner"></span>
+      <span class="paper"><b data-t="paper"></b><i>♥</i></span>
       <span class="front"></span>
-      <span class="flap"><svg viewBox="0 0 300 116" preserveAspectRatio="none"><path d="M0 0H300L150 116Z" fill="var(--you)"/><path d="M0 0H300L150 116Z" fill="#fff" opacity=".08"/></svg></span>
-      <svg class="seal" viewBox="0 0 44 44"><circle cx="22" cy="22" r="21" fill="#c4103f"/><path d="M22 31C14 25 11 21 11 17c0-3 2-5 5-5 3 0 5 2 6 4 1-2 3-4 6-4 3 0 5 2 5 5 0 4-3 8-11 14Z" fill="#ffd6e0"/></svg>
-      <span class="to"><span data-t="envTo"></span><br><span data-t="envFrom"></span></span>
+      <span class="fold"></span>
+      <span class="addr"><span data-t="envTo"></span><span data-t="envFrom"></span></span>
+      <span class="stamp"><svg viewBox="0 0 48 60"><path d="M0 0h48v60H0z" fill="#fffaf6"/><g fill="#f2b2c4"><circle cx="0" cy="6" r="2.4"/><circle cx="0" cy="18" r="2.4"/><circle cx="0" cy="30" r="2.4"/><circle cx="0" cy="42" r="2.4"/><circle cx="0" cy="54" r="2.4"/><circle cx="48" cy="6" r="2.4"/><circle cx="48" cy="18" r="2.4"/><circle cx="48" cy="30" r="2.4"/><circle cx="48" cy="42" r="2.4"/><circle cx="48" cy="54" r="2.4"/><circle cx="8" cy="0" r="2.4"/><circle cx="24" cy="0" r="2.4"/><circle cx="40" cy="0" r="2.4"/><circle cx="8" cy="60" r="2.4"/><circle cx="24" cy="60" r="2.4"/><circle cx="40" cy="60" r="2.4"/></g><rect x="6" y="6" width="36" height="48" rx="2" fill="#e0245e"/><path d="M24 44C14 37 11 32 11 27c0-4 3-7 7-7 3 0 5 2 6 4 1-2 3-4 6-4 4 0 7 3 7 7 0 5-3 10-13 17Z" fill="#fff"/><text x="24" y="15" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="7" fill="#fff">29.11</text></svg></span>
+      <span class="flap"><svg viewBox="0 0 300 116" preserveAspectRatio="none"><defs><linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eaa2b6"/><stop offset="1" stop-color="#e18aa3"/></linearGradient></defs><path d="M0 0H300L162 108Q150 117 138 108Z" fill="url(#fl)"/></svg></span>
+      <span class="seal"><svg viewBox="0 0 64 64"><path d="M32 3c5 0 7 4 11 5s8-1 11 3 0 8 2 12 6 6 5 11-6 6-7 10 1 9-3 12-8 1-12 3-6 6-11 6-7-4-11-5-8 1-11-3 0-8-2-12-6-6-5-11 6-6 7-10-1-9 3-12 8-1 12-3 6-6 11-6Z" fill="#b30d3a"/><circle cx="32" cy="32" r="19" fill="#c4103f" stroke="#8f0a2e" stroke-width="2"/><circle cx="32" cy="32" r="15" fill="none" stroke="#e05578" stroke-width="1" stroke-dasharray="2 3"/><text x="32" y="40" text-anchor="middle" font-family="Caveat" font-weight="700" font-size="24" fill="#ffd6e0">М</text><ellipse cx="24" cy="21" rx="6" ry="3" fill="#fff" opacity=".25" transform="rotate(-30 24 21)"/></svg></span>
     </button>
     <div class="env-btns">
       <button class="btn ghost" id="trEnv" type="button" data-t="translate"></button>
@@ -232,7 +254,7 @@ footer{text-align:center;color:var(--soft);font-size:14px;padding:0 16px 40px}
 <script>
 {
 const T={
-ru:{doc:"299 раз «люблю»",envTo:"Для тебя",envFrom:"от Моди",open:"Открыть",translate:"Traduire en français",hint:"Нажми на конверт",
+ru:{doc:"299 раз «люблю»",envTo:"Кому: Моли",envFrom:"От: Моди",paper:"Моли, жаным",open:"Открыть",translate:"Traduire en français",hint:"Нажми на конверт",
 title:"299 раз «люблю»",sub:"за первые 8 дней — с 29 ноября по 6 декабря",mine:"мои",yours:"твои",saidMe:"говорил я",saidYou:"говорила ты",
 ahead:"Ты обогнала меня на 29 признаний. Я это так не оставлю.",
 cTitle:"С нашего первого «люблю» прошло",since:"Отсчёт с 29 ноября 2026, 23:10 — и он не остановится.",
@@ -243,7 +265,7 @@ l2:"Спасибо, что ты есть, что пишешь первой, чт
 sign:"Твой Моди ❤️",draft:"Черновик текста — замени на свои слова.",press:"Нажми",love:"Люблю тебя.",
 grow:"Как и мы — растёт каждый день",foot:"Счёт идёт дальше.",
 dates:["29 ноября","30 ноября","1 декабря","2 декабря","3 декабря","4 декабря","5 декабря","6 декабря"]},
-fr:{doc:"299 fois « je t'aime »",envTo:"Pour toi",envFrom:"de Modi",open:"Ouvrir",translate:"Перевести на русский",hint:"Appuie sur l'enveloppe",
+fr:{doc:"299 fois « je t'aime »",envTo:"À : Moli",envFrom:"De : Modi",paper:"Moli, janym",open:"Ouvrir",translate:"Перевести на русский",hint:"Appuie sur l'enveloppe",
 title:"299 fois « je t'aime »",sub:"pendant les 8 premiers jours — du 29 novembre au 6 décembre",mine:"les miens",yours:"les tiens",saidMe:"c'est moi qui l'ai dit",saidYou:"c'est toi qui l'as dit",
 ahead:"Tu m'as devancé de 29 déclarations. Je ne vais pas en rester là.",
 cTitle:"Depuis notre premier « je t'aime »",since:"Le compte a commencé le 29 novembre 2026 à 23h10 — et il ne s'arrêtera pas.",
@@ -280,6 +302,7 @@ mb.addEventListener('click',()=>{if(mu.paused){mu.play().catch(()=>{});mb.classL
 const openEnv=()=>{const i=$('intro');if(i.classList.contains('open'))return;i.classList.add('open');mu.volume=.8;mu.play().then(()=>{mb.hidden=false}).catch(()=>{if(!bad){mb.hidden=false;mb.classList.add('off')}});document.body.classList.remove('locked');
 if('IntersectionObserver' in window){const io=new IntersectionObserver(e=>{if(e.some(x=>x.isIntersecting)){bars();io.disconnect()}},{threshold:.2});io.observe(box)}else bars()};
 $('env').addEventListener('click',openEnv);
+$('floats').innerHTML=Array.from({length:12},(_,i)=>`<span class="float" style="left:${(i*8.3+3)%96}%;animation-delay:${(i*0.75).toFixed(2)}s;width:${14+(i*7)%16}px;height:${14+(i*7)%16}px"><svg viewBox="0 0 24 22"><path d="M12 21C4 15 1 11 1 7a5 5 0 0 1 11-2 5 5 0 0 1 11 2c0 4-3 8-11 14Z" fill="#e0245e"/></svg></span>`).join('');
 $('b').addEventListener('click',()=>{c++;$('more').textContent=`${c}. ${T[lang].love}`});
 const N=10;
 $('petals').innerHTML=Array.from({length:N},(_,i)=>`<g transform="rotate(${i*360/N} 150 150)"><ellipse class="pt anim" style="animation-delay:${(1.9+i*.11).toFixed(2)}s" cx="150" cy="117" rx="17" ry="34" fill="url(#pg)"/></g>`).join('');
