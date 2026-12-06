@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>281 раз «люблю»</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: нежно, тепло, немного игриво
+   IDEA: открытка-валентинка в конверте, которая считает «люблю»
+   PICTURE: конверт на входе, сердце из двух половинок, растущий цветок
+   COLOUR and TYPE: розовый фон, ягодные чернила, алый акцент; Caveat + Nunito
+   LAYOUT: конверт → сердце → счётчик → дни → письмо → цветок */
+:root{color-scheme:light dark;--bg:light-dark(#fbe3e8,#2a0a16);--ink:light-dark(#5a0d2a,#ffe3ea);--soft:light-dark(#8a3a58,#e8a9bd);--me:light-dark(#e0245e,#ff4f84);--you:light-dark(#9b1b47,#c23a6a);--card:light-dark(#fff6f8,#3a1222);--line:light-dark(#f2bccb,#5c2238)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+body.locked{overflow:hidden}
+.band{padding:clamp(28px,5vw,64px) max(5vw,16px)}
+.wrap{max-width:860px;margin:0 auto}
+h1,h2{font-family:Caveat,cursive;font-weight:700;line-height:1.05;text-wrap:balance;margin:0}
+h2{font-size:clamp(32px,6vw,46px);margin-bottom:18px}
+.btn{display:inline-block;min-height:44px;padding:10px 24px;border:0;border-radius:22px;background:var(--me);color:#fff;font:800 16px Nunito,sans-serif;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="locked">
+
+<style>
+#intro{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;place-items:center;padding:20px;transition:opacity .7s ease .9s,visibility 0s linear 1.6s}
+#intro.open{opacity:0;visibility:hidden}
+.env-box{text-align:center;width:min(380px,92vw)}
+.env{position:relative;width:100%;aspect-ratio:3/2;margin:0 auto 22px;cursor:pointer;perspective:900px;border:0;padding:0;background:none;display:block}
+.env:focus-visible{outline:3px solid var(--ink);outline-offset:6px;border-radius:12px}
+.env .back{position:absolute;inset:0;background:var(--you);border-radius:12px;box-shadow:0 18px 40px -18px rgba(90,13,42,.6)}
+.env .paper{position:absolute;left:8%;right:8%;top:10%;bottom:6%;background:var(--card);border-radius:8px;transition:transform .8s ease .45s;display:grid;place-items:center;font-family:Caveat,cursive;font-size:30px;color:var(--me)}
+.env .front{position:absolute;inset:0;border-radius:12px;background:linear-gradient(to top right,var(--me) 50%,transparent 50.4%) left/50.2% 100% no-repeat,linear-gradient(to top left,var(--me) 50%,transparent 50.4%) right/50.2% 100% no-repeat}
+.env .flap{position:absolute;left:0;right:0;top:0;height:58%;transform-origin:top;transition:transform .6s ease;z-index:2}
+.env .flap svg{width:100%;height:100%;display:block}
+.env .seal{position:absolute;left:50%;top:58%;width:44px;height:44px;margin:-22px 0 0 -22px;z-index:3;transition:opacity .3s}
+.env .to{position:absolute;left:0;right:0;bottom:12%;z-index:3;color:#fff;font-family:Caveat,cursive;font-size:26px;line-height:1.1;transition:opacity .3s}
+#intro.open .flap{transform:rotateX(180deg);z-index:0}
+#intro.open .seal,#intro.open .to{opacity:0}
+#intro.open .paper{transform:translateY(-45%)}
+.env-btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.hint{color:var(--soft);font-size:14px;margin-top:12px}
+#lang{position:fixed;top:12px;right:12px;z-index:10;min-height:44px;min-width:44px;padding:8px 14px;border-radius:22px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:800 15px Nunito,sans-serif;cursor:pointer}
+#mus{position:fixed;top:12px;right:68px;z-index:10;min-height:44px;min-width:44px;border-radius:22px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:800 18px Nunito,sans-serif;cursor:pointer}#mus.off{opacity:.5;text-decoration:line-through}
+#lang:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+</style>
+<div id="intro" role="dialog" aria-label="Конверт">
+  <div class="env-box">
+    <button class="env" id="env" type="button" aria-label="Открыть конверт">
+      <span class="back"></span>
+      <span class="paper">♥</span>
+      <span class="front"></span>
+      <span class="flap"><svg viewBox="0 0 300 116" preserveAspectRatio="none"><path d="M0 0H300L150 116Z" fill="var(--you)"/><path d="M0 0H300L150 116Z" fill="#fff" opacity=".08"/></svg></span>
+      <svg class="seal" viewBox="0 0 44 44"><circle cx="22" cy="22" r="21" fill="#c4103f"/><path d="M22 31C14 25 11 21 11 17c0-3 2-5 5-5 3 0 5 2 6 4 1-2 3-4 6-4 3 0 5 2 5 5 0 4-3 8-11 14Z" fill="#ffd6e0"/></svg>
+      <span class="to"><span data-t="envTo"></span><br><span data-t="envFrom"></span></span>
+    </button>
+    <div class="env-btns">
+      <button class="btn ghost" id="trEnv" type="button" data-t="translate"></button>
+    </div>
+    <p class="hint" data-t="hint"></p>
+  </div>
+</div>
+<button id="lang" type="button" aria-label="Язык / Langue">FR</button>
+<button id="mus" type="button" aria-label="Музыка" hidden>♪</button>
+<audio id="music" src="song.mp3" loop preload="auto"></audio>
+
+<style>
+.hero{text-align:center;padding-top:clamp(56px,8vw,72px)}
+.hero h1{font-size:clamp(44px,10vw,84px)}
+.hero p.sub{color:var(--soft);margin:8px 0 0;font-size:18px}
+.heart{width:min(420px,86vw);margin:18px auto 0;display:block;animation:beat 2.4s ease-in-out infinite;transform-origin:50% 60%}
+@keyframes beat{0%,100%{transform:scale(1)}12%{transform:scale(1.05)}24%{transform:scale(1)}36%{transform:scale(1.04)}}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:440px;margin:6px auto 0}
+.split div{background:var(--card);border-radius:18px;padding:14px 10px}
+.split b{display:block;font-size:clamp(30px,7vw,40px);line-height:1.1}
+.split span{color:var(--soft);font-size:15px}
+.split .m b{color:var(--me)}.split .y b{color:var(--you)}
+</style>
+<section class="band hero">
+  <div class="wrap">
+    <h1 data-t="title"></h1>
+    <p class="sub" data-t="sub"></p>
+    <svg class="heart" viewBox="0 0 200 180" role="img" aria-label="133 / 148">
+      <defs>
+        <clipPath id="hc"><path d="M100 172C40 128 6 98 6 56 6 28 28 8 54 8c20 0 36 11 46 28C110 19 126 8 146 8c26 0 48 20 48 48 0 42-34 72-94 116z"/></clipPath>
+      </defs>
+      <g clip-path="url(#hc)">
+        <rect x="0" y="0" width="94.6" height="180" fill="var(--me)"/>
+        <rect x="94.6" y="0" width="105.4" height="180" fill="var(--you)"/>
+        <ellipse cx="58" cy="40" rx="26" ry="14" fill="#fff" opacity=".22"/>
+      </g>
+      <text x="50" y="92" text-anchor="middle" fill="#fff" font-family="Nunito" font-weight="800" font-size="26">133</text>
+      <text x="50" y="110" text-anchor="middle" fill="#fff" font-family="Nunito" font-size="11" opacity=".9" data-t="mine"></text>
+      <text x="148" y="92" text-anchor="middle" fill="#fff" font-family="Nunito" font-weight="800" font-size="26">148</text>
+      <text x="148" y="110" text-anchor="middle" fill="#fff" font-family="Nunito" font-size="11" opacity=".9" data-t="yours"></text>
+    </svg>
+    <div class="split">
+      <div class="m"><b>47,3%</b><span data-t="saidMe"></span></div>
+      <div class="y"><b>52,7%</b><span data-t="saidYou"></span></div>
+    </div>
+    <p class="sub" data-t="ahead"></p>
+  </div>
+</section>
+
+<style>
+.counter{text-align:center}
+.clock{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:620px;margin:0 auto}
+.clock div{background:var(--card);border-radius:20px;padding:16px 6px}
+.clock b{display:block;font-size:clamp(30px,8vw,52px);line-height:1;color:var(--me);font-variant-numeric:tabular-nums}
+.clock span{color:var(--soft);font-size:14px}
+.chat{max-width:340px;margin:18px auto 0;display:grid;gap:6px}.chat .tm{margin:0;color:var(--soft);font-size:13px}.bub{margin:0;padding:9px 14px;border-radius:18px;max-width:80%;font-weight:700}.bub.me{justify-self:end;background:var(--me);color:#fff;border-bottom-right-radius:6px}.bub.her{justify-self:start;background:var(--card);border-bottom-left-radius:6px}
+.counter .since{color:var(--soft);font-size:15px;margin-top:12px}
+</style>
+<section class="band counter" style="padding-top:0">
+  <div class="wrap">
+    <h2 data-t="cTitle"></h2>
+    <div class="clock">
+      <div><b id="cd">0</b><span id="ld"></span></div>
+      <div><b id="ch">0</b><span id="lh"></span></div>
+      <div><b id="cm">0</b><span id="lm"></span></div>
+      <div><b id="cs">0</b><span id="ls"></span></div>
+    </div>
+    <div class="chat"><p class="tm">29.11 · 23:10</p><p class="bub me">Я люблю тебя</p><p class="bub her">и я тебя люблю</p></div>
+    <p class="since" data-t="since"></p>
+  </div>
+</section>
+
+<style>
+.days{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:7.5em 1fr 2.5em;align-items:center;gap:10px}
+.row .d{color:var(--soft);font-size:15px;white-space:nowrap}
+.row .bar{height:26px;background:var(--card);border-radius:13px;overflow:hidden}
+.row .bar i{display:block;height:100%;border-radius:13px;background:linear-gradient(90deg,var(--you),var(--me));width:0;transition:width 1s ease}
+.row .n{font-weight:800;text-align:right}
+.row.top .d{color:var(--ink);font-weight:800}
+.note{color:var(--soft);font-size:15px;margin-top:14px}
+</style>
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2 data-t="dTitle"></h2>
+    <div class="days" id="days"></div>
+    <p class="note" data-t="dNote"></p>
+  </div>
+</section>
+
+<style>
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
+.fact{background:var(--card);border-radius:20px;padding:18px}
+.fact b{display:block;font-family:Caveat,cursive;font-size:clamp(34px,7vw,44px);line-height:1;color:var(--me)}
+.fact span{color:var(--soft);font-size:15px}
+</style>
+<section class="band" style="padding-top:0">
+  <div class="wrap facts">
+    <div class="fact"><b>29.11</b><span data-t="f1"></span></div>
+    <div class="fact"><b>9 947</b><span data-t="f2"></span></div>
+    <div class="fact"><b>56</b><span data-t="f3"></span></div>
+    <div class="fact"><b>35,1</b><span data-t="f4"></span></div>
+  </div>
+</section>
+
+<style>
+.letter{background:var(--card);border-radius:24px;padding:clamp(22px,5vw,40px);border:2px dashed var(--line)}
+.letter p{margin:0 0 12px}
+.letter .sign{font-family:Caveat,cursive;font-size:30px;margin:8px 0 0}
+.draft{font-size:13px;color:var(--soft);margin-top:10px}
+.letter .btn{margin-top:20px}
+#more{font-family:Caveat,cursive;font-size:clamp(30px,6vw,40px);margin:14px 0 0;min-height:1.2em}
+footer{text-align:center;color:var(--soft);font-size:14px;padding:0 16px 40px}
+</style>
+<section class="band">
+  <div class="wrap letter">
+    <h2 data-t="lTitle"></h2>
+    <div id="letter"></div>
+    <p class="sign" data-t="sign"></p>
+    <button class="btn" id="b" type="button" data-t="press"></button>
+    <p id="more" aria-live="polite"></p>
+  </div>
+</section>
+
+<style>
+.garden{text-align:center;padding-bottom:0}
+.flower{width:min(340px,80vw);display:block;margin:0 auto;overflow:visible}
+.flower *{transform-box:view-box}
+.flower .anim{animation-play-state:paused}
+.flower.go .anim{animation-play-state:running}
+.stem{stroke-dasharray:1;stroke-dashoffset:0;animation:stem 1.8s ease-out both}
+@keyframes stem{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.leaf{animation:pop .9s cubic-bezier(.3,1.5,.5,1) both}
+.l1{transform-origin:148px 285px;animation-delay:1s}
+.l2{transform-origin:153px 228px;animation-delay:1.35s}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.pt{transform-origin:150px 150px;animation:bloom 1s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes bloom{from{transform:scale(0) rotate(-40deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+.core{transform-origin:150px 150px;animation:pop .7s cubic-bezier(.3,1.6,.5,1) 3s both}
+.sway{transform-origin:150px 340px;animation:sway 5s ease-in-out 3.8s infinite}
+@keyframes sway{0%,100%{transform:rotate(0)}50%{transform:rotate(2.5deg)}25%,75%{transform:rotate(-1.5deg)}}
+.spark{opacity:0;animation:rise 4s ease-out infinite}
+@keyframes rise{0%{transform:translateY(0) scale(.6);opacity:0}20%{opacity:.9}100%{transform:translateY(-120px) scale(1);opacity:0}}
+.garden p{font-family:Caveat,cursive;font-size:clamp(28px,6vw,38px);margin:4px 0 0}
+</style>
+<section class="band garden">
+  <svg class="flower" id="flower" viewBox="0 0 300 360" role="img" aria-label="♥">
+    <defs>
+      <radialGradient id="pg" cx="50%" cy="85%" r="90%"><stop offset="0" stop-color="#fff0f4"/><stop offset=".45" stop-color="var(--me)"/><stop offset="1" stop-color="var(--you)"/></radialGradient>
+      <radialGradient id="cg" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fff3b0"/><stop offset="1" stop-color="#f0a020"/></radialGradient>
+      <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fbf6a"/><stop offset="1" stop-color="#2e7d3c"/></linearGradient>
+    </defs>
+    <ellipse cx="150" cy="344" rx="80" ry="12" fill="var(--line)"/>
+    <ellipse cx="150" cy="340" rx="56" ry="8" fill="var(--soft)" opacity=".35"/>
+    <g class="sway anim">
+      <path class="stem anim" pathLength="1" d="M150 340C140 295 162 245 150 160" fill="none" stroke="#3e9a4c" stroke-width="6" stroke-linecap="round"/>
+      <path class="leaf l1 anim" d="M148 285C120 270 100 280 88 262C112 252 135 260 148 285Z" fill="url(#lg)"/>
+      <path class="leaf l2 anim" d="M153 228C178 210 200 216 212 198C188 190 165 202 153 228Z" fill="url(#lg)"/>
+      <g id="petals"></g>
+      <circle class="core anim" cx="150" cy="150" r="15" fill="url(#cg)"/>
+      <circle class="core anim" cx="145" cy="145" r="4" fill="#fff" opacity=".6"/>
+    </g>
+    <g id="sparks"></g>
+  </svg>
+  <p data-t="grow"></p>
+</section>
+
+<footer data-t="foot"></footer>
+
+<script>
+{
+const T={
+ru:{doc:"281 раз «люблю»",envTo:"Для тебя",envFrom:"от Моди",open:"Открыть",translate:"Traduire en français",hint:"Нажми на конверт",
+title:"281 раз «люблю»",sub:"за первые 8 дней — с 29 ноября по 6 декабря",mine:"мои",yours:"твои",saidMe:"говорил я",saidYou:"говорила ты",
+ahead:"Ты обогнала меня на 15 признаний. Я это так не оставлю.",
+cTitle:"С нашего первого «люблю» прошло",since:"Отсчёт с 29 ноября 2026, 23:10 — и он не остановится.",
+dTitle:"Сколько раз мы сказали это за день",dNote:"Больше всего — 30 ноября: 56 раз. В среднем 35 в день.",
+f1:"день первого признания",f2:"сообщений всего — и ни одного лишнего",f3:"рекорд за один день, 30 ноября",f4:"«люблю» в среднем каждый день",
+lTitle:"Моли, жаным",letter:["Помнишь, ты сама сказала: если бы не та репа, никакого сюжета бы не было. Я до сих пор думаю, как же повезло, что был этот спектакль, эти репетиции и ты на них.", "Я помню тот вечер 29 ноября. Ты ждала меня на тёплой остановке, потом устала сидеть и пошла гулять. Мы гуляли, когда уже стемнело, и ты потом написала, что это дало какой-то особенный вайб. Для меня тоже. А в 23:10 я написал «Я люблю тебя», ты ответила «и я тебя люблю», и я реально заплакал. Ты написала «ээй ну куда, всё же хорошо», и всё правда было хорошо. Лучше, чем когда-либо.", "За неделю мы написали друг другу почти десять тысяч сообщений, и 281 раз там было «люблю». Ты меня обогнала, и я это так не оставлю.", "Я никогда не мог долго смотреть в глаза, а с тобой как будто легче. Я обожаю твой голос и то, как ты поёшь, даже когда ты сама говоришь, что спела не очень. Обожаю твоё «мгм». Обожаю представлять, как ты прячешь лицо под одеялом и улыбаешься. За один тот день у меня набралось около сотни скринов, потому что я сохраняю только любимые моменты, а с тобой они все любимые.", "Мне ещё до всего этого снился сон, как мы едем в автобусе и ты кладёшь голову мне на плечо. Ты сказала: вещий. Я в это верю.", "Ты мне ценнее всех на свете. Я хочу держать тебя за руку, скрестив пальцы, целовать в лоб и обнимать тебя, а не подушку (она уже устала). И я хочу, чтобы этот счётчик никогда не останавливался.", "Люблю тебя, Моли. Буду любить вечно."],l1:"Я посчитал. Почти десять тысяч сообщений за неделю, и 281 из них — про то, как мы друг друга любим. Цифры смешные, но за каждой стоит момент, когда я думал о тебе.",
+l2:"Спасибо, что ты есть, что пишешь первой, что обгоняешь меня даже в этом. Пусть эта статистика только растёт.",
+sign:"Твой Моди ❤️",draft:"Черновик текста — замени на свои слова.",press:"Нажми",love:"Люблю тебя.",
+grow:"Как и мы — растёт каждый день",foot:"Счёт идёт дальше.",
+dates:["29 ноября","30 ноября","1 декабря","2 декабря","3 декабря","4 декабря","5 декабря","6 декабря"]},
+fr:{doc:"281 fois « je t'aime »",envTo:"Pour toi",envFrom:"de Modi",open:"Ouvrir",translate:"Перевести на русский",hint:"Appuie sur l'enveloppe",
+title:"281 fois « je t'aime »",sub:"pendant les 8 premiers jours — du 29 novembre au 6 décembre",mine:"les miens",yours:"les tiens",saidMe:"c'est moi qui l'ai dit",saidYou:"c'est toi qui l'as dit",
+ahead:"Tu m'as devancé de 15 déclarations. Je ne vais pas en rester là.",
+cTitle:"Depuis notre premier « je t'aime »",since:"Le compte a commencé le 29 novembre 2026 à 23h10 — et il ne s'arrêtera pas.",
+dTitle:"Combien de fois nous l'avons dit chaque jour",dNote:"Le record : le 30 novembre, 56 fois. En moyenne 35 par jour.",
+f1:"le jour de la première déclaration",f2:"messages au total — et pas un de trop",f3:"record en une journée, le 30 novembre",f4:"« je t'aime » par jour en moyenne",
+lTitle:"Moli, janym",letter:["Tu te souviens, c'est toi qui l'as dit : sans cette répétition, il n'y aurait pas eu d'histoire. Je pense encore à la chance qu'on a eue : ce spectacle, ces répétitions, et toi.", "Je me souviens de ce soir du 29 novembre. Tu m'attendais à l'arrêt de bus chauffé, puis tu en as eu marre d'attendre et tu es partie te promener. On s'est baladés quand il faisait déjà nuit, et tu m'as écrit ensuite que ça avait une ambiance spéciale. Pour moi aussi. Et à 23h10, j'ai écrit « Je t'aime », tu as répondu « moi aussi je t'aime », et j'ai vraiment pleuré. Tu m'as écrit « hé, pourquoi, tout va bien », et tout allait vraiment bien. Mieux que jamais.", "En une semaine, on s'est écrit presque dix mille messages, et « je t'aime » y apparaît 281 fois. Tu m'as devancé, et je ne vais pas en rester là.", "Je n'ai jamais su soutenir un regard, mais avec toi c'est comme si c'était plus facile. J'adore ta voix et ta façon de chanter, même quand tu dis toi-même que tu n'as pas bien chanté. J'adore ton « mhm ». J'adore t'imaginer cacher ton visage sous la couverture en souriant. Rien que ce jour-là, j'ai fait une centaine de captures d'écran, parce que je ne garde que les moments que j'aime, et avec toi, je les aime tous.", "Avant tout ça, j'avais rêvé qu'on était tous les deux dans un bus et que tu posais ta tête sur mon épaule. Tu as dit : un rêve prémonitoire. J'y crois.", "Tu es ce que j'ai de plus précieux au monde. Je veux te tenir la main, les doigts entrelacés, t'embrasser sur le front et te serrer dans mes bras à la place de mon oreiller (il est déjà fatigué). Et je veux que ce compteur ne s'arrête jamais.", "Je t'aime, Moli. Je t'aimerai pour toujours."],l1:"J'ai compté. Presque dix mille messages en une semaine, et 281 d'entre eux parlent de notre amour. Les chiffres sont drôles, mais derrière chacun il y a un moment où je pensais à toi.",
+l2:"Merci d'être là, d'écrire la première, de me devancer même là-dessus. Que ces statistiques ne fassent que grandir.",
+sign:"Ton Modi ❤️",draft:"Brouillon du texte — à remplacer par tes propres mots.",press:"Appuie",love:"Je t'aime.",
+grow:"Comme nous — ça grandit chaque jour",foot:"Le compte continue.",
+dates:["29 novembre","30 novembre","1er décembre","2 décembre","3 décembre","4 décembre","5 décembre","6 décembre"]}
+};
+const nums=[17,56,41,46,47,34,25,15],max=56;
+let lang='ru',c=281;
+try{const s=localStorage.getItem('lang');if(s==='fr'||s==='ru')lang=s}catch(e){}
+const $=id=>document.getElementById(id);
+const ruPl=(n,a,b,d)=>{const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:d};
+const units=n=>lang==='ru'?[ruPl(n[0],'день','дня','дней'),ruPl(n[1],'час','часа','часов'),ruPl(n[2],'минута','минуты','минут'),ruPl(n[3],'секунда','секунды','секунд')]:[n[0]>1?'jours':'jour',n[1]>1?'heures':'heure',n[2]>1?'minutes':'minute',n[3]>1?'secondes':'seconde'];
+const box=$('days');
+const drawDays=()=>{const t=T[lang],w=[...box.querySelectorAll('i')].map(i=>i.style.width);
+box.innerHTML=t.dates.map((d,i)=>`<div class="row${nums[i]===max?' top':''}"><span class="d">${d}</span><span class="bar"><i data-w="${(nums[i]/max*100).toFixed(1)}" style="width:${w[i]||0}"></i></span><span class="n">${nums[i]}</span></div>`).join('')};
+const start=new Date('2026-11-29T23:10:00+05:00').getTime();
+const tick=()=>{let s=Math.max(0,Math.floor((Date.now()-start)/1000));const v=[Math.floor(s/86400),Math.floor(s%86400/3600),Math.floor(s%3600/60),s%60];
+['cd','ch','cm','cs'].forEach((id,i)=>$(id).textContent=v[i]);const u=units(v);['ld','lh','lm','ls'].forEach((id,i)=>$(id).textContent=u[i])};
+const apply=()=>{const t=T[lang];document.documentElement.lang=lang;document.title=t.doc;
+document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t[el.dataset.t]);
+$('lang').textContent=lang==='ru'?'FR':'RU';const L=$('letter');L.textContent='';t.letter.forEach(x=>{const e=document.createElement('p');e.textContent=x;L.appendChild(e)});drawDays();tick();
+if($('more').textContent)$('more').textContent=`${c}. ${t.love}`;
+try{localStorage.setItem('lang',lang)}catch(e){}};
+const flip=()=>{lang=lang==='ru'?'fr':'ru';apply()};
+$('trEnv').addEventListener('click',flip);$('lang').addEventListener('click',flip);
+const bars=()=>box.querySelectorAll('i').forEach(b=>b.style.width=b.dataset.w+'%');
+const mu=$('music'),mb=$('mus');let bad=false;mu.addEventListener('error',()=>{bad=true;mb.hidden=true});
+mb.addEventListener('click',()=>{if(mu.paused){mu.play().catch(()=>{});mb.classList.remove('off')}else{mu.pause();mb.classList.add('off')}});
+const openEnv=()=>{const i=$('intro');if(i.classList.contains('open'))return;i.classList.add('open');mu.volume=.8;mu.play().then(()=>{mb.hidden=false}).catch(()=>{if(!bad){mb.hidden=false;mb.classList.add('off')}});document.body.classList.remove('locked');
+if('IntersectionObserver' in window){const io=new IntersectionObserver(e=>{if(e.some(x=>x.isIntersecting)){bars();io.disconnect()}},{threshold:.2});io.observe(box)}else bars()};
+$('env').addEventListener('click',openEnv);
+$('b').addEventListener('click',()=>{c++;$('more').textContent=`${c}. ${T[lang].love}`});
+const N=10;
+$('petals').innerHTML=Array.from({length:N},(_,i)=>`<g transform="rotate(${i*360/N} 150 150)"><ellipse class="pt anim" style="animation-delay:${(1.9+i*.11).toFixed(2)}s" cx="150" cy="117" rx="17" ry="34" fill="url(#pg)"/></g>`).join('');
+const pos=[[95,170],[205,150],[120,110],[185,95],[150,80],[230,200],[70,215]];
+$('sparks').innerHTML=pos.map(([x,y],i)=>`<g transform="translate(${x} ${y})"><path class="spark anim" style="animation-delay:${(3.4+i*.55).toFixed(2)}s" d="M0 3C-3-1-7 1-5 5L0 10 5 5C7 1 3-1 0 3Z" fill="var(--me)"/></g>`).join('');
+const fl=$('flower');
+if('IntersectionObserver' in window){const fo=new IntersectionObserver(e=>{if(e.some(x=>x.isIntersecting)&&$('intro').classList.contains('open')){fl.classList.add('go');fo.disconnect()}},{threshold:.35});fo.observe(fl)}else fl.classList.add('go');
+apply();setInterval(tick,1000);
+}
+</script>
+</body>
+</html>
